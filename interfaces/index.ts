@@ -22,3 +22,11 @@ export interface PropertyProps {
 export interface LayoutProps {
   children: ReactNode;
 }
+
+export interface BookingDetails {
+  propertyName: string;
+  price: number;
+  bookingFee: number;
+  totalNights: number;
+  startDate: string;
+}
