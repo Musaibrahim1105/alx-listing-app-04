@@ -30,3 +30,27 @@ export interface BookingDetails {
   totalNights: number;
   startDate: string;
 }
+
+
+ interface Property {
+  id: number;
+  title: string;
+  location: string;
+  price: number;
+  imageUrl: string;
+}
+
+export interface PropertyCardProps {
+  property: Property;
+}
+
+export interface BookingFormData {
+  firstName: string;
+  lastName: string;
+  email: string;
+  phoneNumber: string;
+  cardNumber: string;
+  expirationDate: string;
+  cvv: string;
+  billingAddress: string;
+}

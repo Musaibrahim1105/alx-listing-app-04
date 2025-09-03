@@ -1,4 +1,5 @@
-import { PROPERTYLISTINGSAMPLE } from "@/constants";
+import { useEffect, useState } from "react";
+import axios from "axios";
 import { PropertyProps } from "@/interfaces";
 
 const filters = ["Top Villa", "Self Checkin", "Beachfront", "Free Parking", "Mountain View"];
@@ -11,10 +12,16 @@ const Pill = ({ label }: { label: string }) => (
 
 const PropertyCard = ({ property }: { property: PropertyProps }) => (
   <div className="bg-white shadow rounded overflow-hidden">
-    <img src={property.image} alt={property.name} className="h-48 w-full object-cover" />
+    <img
+      src={property.image}
+      alt={property.name}
+      className="h-48 w-full object-cover"
+    />
     <div className="p-4">
       <h3 className="text-lg font-semibold">{property.name}</h3>
-      <p className="text-sm text-gray-600">{property.address.city}, {property.address.country}</p>
+      <p className="text-sm text-gray-600">
+        {property.address.city}, {property.address.country}
+      </p>
       <p className="text-sm mt-2">Rating: ⭐ {property.rating}</p>
       <p className="text-blue-600 font-bold text-lg">${property.price}</p>
     </div>
@@ -22,6 +29,26 @@ const PropertyCard = ({ property }: { property: PropertyProps }) => (
 );
 
 export default function Home() {
+  const [properties, setProperties] = useState<PropertyProps[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchProperties = async () => {
+      try {
+        const response = await axios.get<PropertyProps[]>("/api/properties"); 
+        setProperties(response.data);
+      } catch (err) {
+        console.error("Error fetching properties:", err);
+        setError("Failed to load properties. Please try again later.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProperties();
+  }, []);
+
   return (
     <div>
       {/* Hero Section */}
@@ -31,7 +58,9 @@ export default function Home() {
       >
         <div>
           <h1 className="text-3xl font-bold">Find your favorite place here!</h1>
-          <p className="mt-2">The best prices for over 2 million properties worldwide.</p>
+          <p className="mt-2">
+            The best prices for over 2 million properties worldwide.
+          </p>
         </div>
       </section>
 
@@ -47,9 +76,13 @@ export default function Home() {
 
       {/* Listing Section */}
       <section className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 p-4">
-        {PROPERTYLISTINGSAMPLE.map((property) => (
-          <PropertyCard key={property.name} property={property} />
-        ))}
+        {loading && <p className="col-span-full text-center">Loading...</p>}
+        {error && <p className="col-span-full text-center text-red-500">{error}</p>}
+        {!loading &&
+          !error &&
+          properties.map((property) => (
+            <PropertyCard key={property.name} property={property} />
+          ))}
       </section>
     </div>
   );
